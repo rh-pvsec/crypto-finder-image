@@ -27,7 +27,7 @@ RUN CGO_ENABLED=1 GOOS=linux go build --tags netgo \
     ./cmd/crypto-finder
 
 # Final image based on UBI 9
-FROM registry.access.redhat.com/ubi9/ubi-minimal:latest@sha256:7705cb0cb82a2a1cdc595a7aa4885069a2257de73ee036d6ee24dbadf80f3398 as final
+FROM registry.access.redhat.com/ubi9/ubi-minimal:latest@sha256:0725897450364e320a907119032cd9b3ce4e0832a4b0d50be483055f6d44de49 as final
 
 # Install OpenGrep (minimum version 1.12.1)
 # TODO: cosign verification of binary
