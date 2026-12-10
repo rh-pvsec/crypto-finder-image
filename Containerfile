@@ -1,6 +1,7 @@
 # crypto-finder Builder based on:
 # https://github.com/scanoss/crypto-finder/blob/main/Dockerfile
-FROM  registry.access.redhat.com/ubi9/go-toolset:1.27.4-1796287627@sha256:1dd0b5f457f7368591aa8418510cf5fba44eaf4a648bfd75ccb927fe7bd6943c AS builder
+# Pin the multi-arch manifest list (not a single-arch child digest) so linux/arm64 builds resolve.
+FROM registry.access.redhat.com/ubi9/go-toolset:1.27.4-1796287627@sha256:831fdebca4c476fd1346372cb956d3080f9b6f438100c49f88088791dd3f5b92 AS builder
 USER root
 
 # Set working directory
@@ -27,7 +28,8 @@ RUN CGO_ENABLED=1 GOOS=linux go build --tags netgo \
     ./cmd/crypto-finder
 
 # Final image based on UBI 9
-FROM registry.access.redhat.com/ubi9/ubi-minimal:latest@sha256:0725897450364e320a907119032cd9b3ce4e0832a4b0d50be483055f6d44de49 as final
+# Pin the multi-arch manifest list (not a single-arch child digest) so linux/arm64 builds resolve.
+FROM registry.access.redhat.com/ubi9/ubi-minimal:latest@sha256:969c614c9128a36df6652a1b2a4e8cd20f3bb8ee0e95b4a2942389d374e82d74 as final
 
 # Install OpenGrep (minimum version 1.12.1)
 # TODO: cosign verification of binary
