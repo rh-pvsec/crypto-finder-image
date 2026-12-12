@@ -29,7 +29,7 @@ spec:
           description: Test repo revision
 
         steps:
-        - image: registry.redhat.io/openshift4/ose-cli@sha256:1d781af035bacf9dc08da238260adf35276772e8986a3d3e412c442172c3d1f2
+        - image: registry.redhat.io/openshift4/ose-cli@sha256:c842f4601c9a6761f4901f37989a55c1de3864006e784bcbdd38200ee12172b0
           env:
           - name: SNAPSHOT
             value: $(params.SNAPSHOT)
