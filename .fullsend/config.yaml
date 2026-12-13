@@ -19,6 +19,15 @@ tracker:
                 - rh-pvsec
             repos:
                 - rh-pvsec/crypto-finder-image
+                # Scaffold defaults (DefaultIssueCreationRepos): required so
+                # retro proposals and triage prerequisites that localize to
+                # the platform and agent layers can be filed upstream.
+                # fullsend-ai/fullsend was dropped by the hand migration in
+                # 7ac140a6; fullsend-ai/agents was absent before that commit
+                # and is restored here to match the scaffold default.
+                # Keep both.
+                - fullsend-ai/fullsend
+                - fullsend-ai/agents
 inference:
     project: it-gcp-pvsec-fullsend
     wif_provider: projects/826847573293/locations/global/workloadIdentityPools/fullsend-inference/providers/gh-rh-pvsec-crypto-finder-image
