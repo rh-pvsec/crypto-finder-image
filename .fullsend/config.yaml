@@ -4,6 +4,8 @@
 # This file configures fullsend for per-repo installation mode.
 # See ADR 0033 for details.
 version: "1"
+# These roles control provisioned GitHub Apps. They do not enable or disable
+# dispatch; execution is controlled by each agent's trigger below.
 roles:
     - triage
     - coder
@@ -42,4 +44,12 @@ agents:
           && (event.entity.kind == "change_proposal"
             || has(event.entity.linked_change_proposal)))
       )
+  - name: retro
+    # Keep post-merge analysis available on demand without spending a retro
+    # run on every human-merged dependency bump with no agent activity.
+    trigger: >-
+      event.transition.kind == "comment_added"
+      && has(event.transition.comment.command)
+      && event.transition.comment.command == "/fs-retro"
+      && event.actor.kind == "human"
 
