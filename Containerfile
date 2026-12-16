@@ -18,6 +18,10 @@ COPY crypto-finder crypto-finder
 # Build arguments for version injection
 ARG BUILD_DATE=unknown
 
+# Patches
+COPY cyclonedx16.patch .
+RUN cd crypto-finder && patch -p1 < ../cyclonedx16.patch
+
 # Build the binary with version info injected
 RUN export GIT_COMMIT=$(git rev-parse HEAD) \
     export CRYPTO_FINDER_VERSION=$(git -C crypto-finder tag --points-at HEAD | sed 's/^v//') \
