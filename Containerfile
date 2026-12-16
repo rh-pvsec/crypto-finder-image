@@ -12,16 +12,19 @@ COPY crypto-finder/go.mod crypto-finder/go.sum ./
 RUN go mod download
 
 # Copy source code
-COPY crypto-finder .
+COPY .git .git
+COPY .gitmodules .gitmodules
+COPY crypto-finder crypto-finder
 
 # Build arguments for version injection
-ARG VERSION=dev
-ARG GIT_COMMIT=unknown
 ARG BUILD_DATE=unknown
 
 # Build the binary with version info injected
-RUN CGO_ENABLED=1 GOOS=linux go build --tags netgo \
-    -ldflags="-w -s -X github.com/scanoss/crypto-finder/internal/version.Version=${VERSION} \
+RUN export GIT_COMMIT=$(git submodule status crypto-finder | awk '{print $1}') \
+    && export CRYPTO_FINDER_VERSION=$(git config -f .gitmodules --get submodule.crypto-finder.branch | sed 's/^v//') \
+    && cd crypto-finder \
+    && CGO_ENABLED=1 GOOS=linux go build --tags netgo \
+    -ldflags="-w -s -X github.com/scanoss/crypto-finder/internal/version.Version=${CRYPTO_FINDER_VERSION} \
     -X github.com/scanoss/crypto-finder/internal/version.GitCommit=${GIT_COMMIT} \
     -X github.com/scanoss/crypto-finder/internal/version.BuildDate=${BUILD_DATE}" \
     -o crypto-finder \
@@ -31,17 +34,9 @@ RUN CGO_ENABLED=1 GOOS=linux go build --tags netgo \
 # Pin the multi-arch manifest list (not a single-arch child digest) so linux/arm64 builds resolve.
 FROM registry.access.redhat.com/ubi9/ubi-minimal:latest@sha256:ef035740c07083958046691de352cf88de710866187d28116e9616afb55e8215 as final
 
-# Install OpenGrep (minimum version 1.12.1)
-# TODO: cosign verification of binary
-COPY install-opengrep.sh /root
-RUN /root/install-opengrep.sh -v v1.22.0 \
-    && rm -f /root/install-opengrep.sh
-
-# Add opengrep to PATH
-ENV PATH="$PATH:/root/.opengrep/cli/latest"
 ENV LANG="C.utf8"
 
-COPY --from=builder /build/crypto-finder /usr/local/bin/crypto-finder
+COPY --from=builder /build/crypto-finder/crypto-finder /usr/local/bin/crypto-finder
 
 RUN mkdir -p /usr/local/rules
 COPY open-crypto-rules/semgrep-rules /usr/local/rules/open-crypto-rules
@@ -59,6 +54,6 @@ ENTRYPOINT [ "crypto-finder", \
     "scan", "--no-remote-rules", \
     "--rules-dir", "/usr/local/rules/open-crypto-rules", \
     "--rules-dir", "/usr/local/rules/rh-crypto-rules", \
-    "--format", "cyclonedx", \
+    "--format", "cyclonedx16", \
     "--timeout", "60m" \
 ]

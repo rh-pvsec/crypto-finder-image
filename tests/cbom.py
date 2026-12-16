@@ -34,7 +34,7 @@ def check_cbom(data: str, algorithms_detected: List[str]):
     """
 
     spec_version = get_spec_version(data)
-    if spec_version not in ["1.6", "1.7"]:
+    if spec_version not in ["1.6"]:
         return False
 
     my_json_validator = JsonValidator(SchemaVersion.from_version(spec_version))

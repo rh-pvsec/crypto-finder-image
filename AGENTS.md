@@ -11,19 +11,14 @@ This repo builds the `crypto-finder-image` container image (see
 ### The build is not hermetic, and the `hermetic` param must stay `"false"`
 
 Konflux's `hermetic` parameter runs the build with network isolation. This
-image cannot build that way today, because two steps reach the network at
+image cannot build that way today, because one step reach the network at
 image build time:
 
 1. **Go module download** — [`Containerfile:12`](Containerfile) runs
    `go mod download` in the builder stage to fetch the `crypto-finder`
    dependencies.
-2. **Opengrep release binary** — [`Containerfile:36-38`](Containerfile)
-   copies and runs [`install-opengrep.sh`](install-opengrep.sh), which
-   queries `https://api.github.com/repos/opengrep/opengrep/releases` and
-   downloads the release binary from
-   `https://github.com/opengrep/opengrep/releases/download/...`.
 
-The `prefetch-dependencies` task cannot compensate for either one as
+The `prefetch-dependencies` task cannot compensate for it as it is
 configured: `prefetch-input` defaults to `""` in
 [`.tekton/build-pipeline.yaml`](.tekton/build-pipeline.yaml), so the task is
 a no-op. Populating it is not a drop-in fix either — Cachi2's `gomod`
