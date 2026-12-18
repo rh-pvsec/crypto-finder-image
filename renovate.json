@@ -3,7 +3,14 @@
   "addLabels": [
     "renovate"
   ],
+  "git-submodules": {
+    "enabled": true
+  },
   "packageRules": [
+    {
+      "matchManagers": ["git-submodules"],
+      "versioning": "semver"
+    },
     {
       "description": "Automerge Konflux pipeline references",
       "matchFileNames": [".tekton/**"],

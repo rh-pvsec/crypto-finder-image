@@ -12,16 +12,22 @@ COPY crypto-finder/go.mod crypto-finder/go.sum ./
 RUN go mod download
 
 # Copy source code
-COPY crypto-finder .
+COPY .git .git
+COPY crypto-finder crypto-finder
 
 # Build arguments for version injection
-ARG VERSION=dev
-ARG GIT_COMMIT=unknown
 ARG BUILD_DATE=unknown
 
+# Patches
+COPY cyclonedx16.patch .
+RUN cd crypto-finder && patch -p1 < ../cyclonedx16.patch
+
 # Build the binary with version info injected
-RUN CGO_ENABLED=1 GOOS=linux go build --tags netgo \
-    -ldflags="-w -s -X github.com/scanoss/crypto-finder/internal/version.Version=${VERSION} \
+RUN export GIT_COMMIT=$(git rev-parse HEAD) \
+    export CRYPTO_FINDER_VERSION=$(git -C crypto-finder tag --points-at HEAD | sed 's/^v//') \
+    && cd crypto-finder \
+    && CGO_ENABLED=1 GOOS=linux go build --tags netgo \
+    -ldflags="-w -s -X github.com/scanoss/crypto-finder/internal/version.Version=${CRYPTO_FINDER_VERSION} \
     -X github.com/scanoss/crypto-finder/internal/version.GitCommit=${GIT_COMMIT} \
     -X github.com/scanoss/crypto-finder/internal/version.BuildDate=${BUILD_DATE}" \
     -o crypto-finder \
@@ -41,7 +47,7 @@ RUN /root/install-opengrep.sh -v v1.22.0 \
 ENV PATH="$PATH:/root/.opengrep/cli/latest"
 ENV LANG="C.utf8"
 
-COPY --from=builder /build/crypto-finder /usr/local/bin/crypto-finder
+COPY --from=builder /build/crypto-finder/crypto-finder /usr/local/bin/crypto-finder
 
 RUN mkdir -p /usr/local/rules
 COPY open-crypto-rules/semgrep-rules /usr/local/rules/open-crypto-rules

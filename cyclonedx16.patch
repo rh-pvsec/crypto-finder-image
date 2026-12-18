@@ -1,0 +1,120 @@
+diff --git a/internal/converter/algorithm_family.go b/internal/converter/algorithm_family.go
+index a335b8b8..8df7d956 100644
+--- a/internal/converter/algorithm_family.go
++++ b/internal/converter/algorithm_family.go
+@@ -53,7 +53,7 @@ var cdxAlgorithmFamilies = sync.OnceValue(func() map[string]string {
+ 			} `json:"algorithmFamiliesEnum"`
+ 		} `json:"definitions"`
+ 	}
+-	if err := json.Unmarshal([]byte(cycloneDX17CryptographySchema), &defs); err != nil {
++	if err := json.Unmarshal([]byte(cycloneDX16CryptographySchema), &defs); err != nil {
+ 		return map[string]string{}
+ 	}
+ 	families := make(map[string]string, len(defs.Definitions.AlgorithmFamiliesEnum.Enum))
+diff --git a/internal/converter/cdx_enums.go b/internal/converter/cdx_enums.go
+index 6ad77f05..581f9912 100644
+--- a/internal/converter/cdx_enums.go
++++ b/internal/converter/cdx_enums.go
+@@ -59,7 +59,7 @@ var cdxCryptoEnums = sync.OnceValue(func() map[string]map[string]string {
+ 		} `json:"definitions"`
+ 	}
+ 	enums := map[string]map[string]string{}
+-	if err := json.Unmarshal([]byte(cycloneDX17Schema), &schema); err != nil {
++	if err := json.Unmarshal([]byte(cycloneDX16Schema), &schema); err != nil {
+ 		return enums
+ 	}
+ 	for group, groupSchema := range schema.Definitions.CryptoProperties.Properties {
+diff --git a/internal/converter/converter.go b/internal/converter/converter.go
+index 98584ab7..590a9918 100644
+--- a/internal/converter/converter.go
++++ b/internal/converter/converter.go
+@@ -97,7 +97,7 @@ func (c *Converter) Convert(report *oid.ResolvedReport) (*cdx.BOM, error) {
+ 	// Create BOM with metadata
+ 	bom := &cdx.BOM{
+ 		BOMFormat:    "CycloneDX",
+-		SpecVersion:  cdx.SpecVersion1_7,
++		SpecVersion:  cdx.SpecVersion1_6,
+ 		SerialNumber: generateSerialNumber(),
+ 		Version:      1,
+ 		Metadata:     c.buildResolvedMetadata(report),
+diff --git a/internal/converter/validator.go b/internal/converter/validator.go
+index ef46fe15..66b2130f 100644
+--- a/internal/converter/validator.go
++++ b/internal/converter/validator.go
+@@ -32,16 +32,16 @@ import (
+ // Validator validates CycloneDX BOMs against the 1.7 schema.
+ //
+ //go:embed schema/bom-1.7.schema.json
+-var cycloneDX17Schema string
++var cycloneDX16Schema string
+ 
+ //go:embed schema/jsf-0.82.schema.json
+-var cycloneDX17JSFSchema string
++var cycloneDX16JSFSchema string
+ 
+ //go:embed schema/spdx.schema.json
+-var cycloneDX17SPDXSchema string
++var cycloneDX16SPDXSchema string
+ 
+ //go:embed schema/cryptography-defs.schema.json
+-var cycloneDX17CryptographySchema string
++var cycloneDX16CryptographySchema string
+ 
+ // Validator validates emitted JSON against the official CycloneDX 1.7 schema.
+ type Validator struct{}
+@@ -57,7 +57,7 @@ func (v *Validator) Validate(bom *cdx.BOM) error {
+ 		return fmt.Errorf("BOM cannot be nil")
+ 	}
+ 
+-	log.Debug().Msg("Starting BOM validation against CycloneDX 1.7 schema")
++	log.Debug().Msg("Starting BOM validation against CycloneDX 1.6 schema")
+ 
+ 	// Marshal BOM to JSON for validation
+ 	var buf bytes.Buffer
+@@ -102,11 +102,11 @@ func (v *Validator) Validate(bom *cdx.BOM) error {
+ func (v *Validator) ValidateJSON(document []byte) error {
+ 	schema, err := cycloneDX17OfflineSchema()
+ 	if err != nil {
+-		return fmt.Errorf("official CycloneDX 1.7 schema bundle: %w", err)
++		return fmt.Errorf("official CycloneDX 1.6 schema bundle: %w", err)
+ 	}
+ 	result, err := schema.Validate(gojsonschema.NewBytesLoader(document))
+ 	if err != nil {
+-		return fmt.Errorf("official CycloneDX 1.7 schema validation failed: %w", err)
++		return fmt.Errorf("official CycloneDX 1.6 schema validation failed: %w", err)
+ 	}
+ 	if result.Valid() {
+ 		return nil
+@@ -124,16 +124,16 @@ func (v *Validator) ValidateJSON(document []byte) error {
+ func cycloneDX17OfflineSchema() (*gojsonschema.Schema, error) {
+ 	loader := gojsonschema.NewSchemaLoader()
+ 	for url, content := range map[string]string{
+-		"http://cyclonedx.org/schema/jsf-0.82.schema.json":          cycloneDX17JSFSchema,
+-		"http://cyclonedx.org/schema/spdx.schema.json":              cycloneDX17SPDXSchema,
+-		"http://cyclonedx.org/schema/cryptography-defs.schema.json": cycloneDX17CryptographySchema,
+-		"http://cyclonedx.org/schema/bom-1.7.schema.json":           cycloneDX17Schema,
++		"http://cyclonedx.org/schema/jsf-0.82.schema.json":          cycloneDX16JSFSchema,
++		"http://cyclonedx.org/schema/spdx.schema.json":              cycloneDX16SPDXSchema,
++		"http://cyclonedx.org/schema/cryptography-defs.schema.json": cycloneDX16CryptographySchema,
++		"http://cyclonedx.org/schema/bom-1.6.schema.json":           cycloneDX16Schema,
+ 	} {
+ 		if err := loader.AddSchema(url, gojsonschema.NewStringLoader(content)); err != nil {
+ 			return nil, err
+ 		}
+ 	}
+-	return loader.Compile(gojsonschema.NewReferenceLoader("http://cyclonedx.org/schema/bom-1.7.schema.json"))
++	return loader.Compile(gojsonschema.NewReferenceLoader("http://cyclonedx.org/schema/bom-1.6.schema.json"))
+ }
+ 
+ // validateStructure checks basic BOM structure requirements.
+@@ -144,8 +144,8 @@ func (v *Validator) validateStructure(bom *cdx.BOM) error {
+ 	}
+ 
+ 	// Check spec version
+-	if bom.SpecVersion != cdx.SpecVersion1_7 {
+-		return fmt.Errorf("specVersion must be 1.7, got '%s'", bom.SpecVersion)
++	if bom.SpecVersion != cdx.SpecVersion1_6 {
++		return fmt.Errorf("specVersion must be 1.6, got '%s'", bom.SpecVersion)
+ 	}
+ 
+ 	// Check serial number format
