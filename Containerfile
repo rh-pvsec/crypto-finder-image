@@ -29,7 +29,7 @@ RUN CGO_ENABLED=1 GOOS=linux go build --tags netgo \
 
 # Final image based on UBI 9
 # Pin the multi-arch manifest list (not a single-arch child digest) so linux/arm64 builds resolve.
-FROM registry.access.redhat.com/ubi9/ubi-minimal:latest@sha256:47b58c9be571650bbf7007cd1a8249889cf72c0bfc2b01e62256284911d9d986 as final
+FROM registry.access.redhat.com/ubi9/ubi-minimal:latest@sha256:86638b0af48c43458a1f8ea850d0847137359b95d0db1615672affd49bf4e88b as final
 
 # Install OpenGrep (minimum version 1.12.1)
 # TODO: cosign verification of binary
