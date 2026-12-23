@@ -13,7 +13,6 @@ RULES = [
 @pytest.mark.parametrize("filename",
     [
         "/usr/local/bin/crypto-finder",
-        "/root/.opengrep/cli/latest/opengrep",
     ]
 )
 def test_file_exist(filename: str):
@@ -33,12 +32,14 @@ def test_openssl_algorithm():
         ] + [
             x for f in RULES for x in ("--rules-dir", f)
         ] + [
-        "--format", "cyclonedx",
+        "--include-tests",
+        "--format", "cyclonedx16",
         "--timeout", "60m"
     ]
-    args.append("sample/openssl_usage")
+    args.append("openssl_usage")
     output = subprocess.run(
         args,
+        cwd="sample",
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )

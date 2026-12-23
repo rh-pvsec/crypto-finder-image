@@ -8,7 +8,6 @@ from . import cbom
 @pytest.mark.parametrize("filename",
     [
         "/usr/local/bin/crypto-finder",
-        "/root/.opengrep/cli/latest/opengrep",
         "/usr/local/rules/crypto-rules",
         "/usr/local/rules/rh-crypto-rules",
     ]
@@ -24,7 +23,8 @@ def test_openssl_algorithm(container: ContainerData):
         "scan", "--no-remote-rules",
         "--rules-dir", "/usr/local/rules/crypto-rules",
         "--rules-dir", "/usr/local/rules/rh-crypto-rules",
-        "--format", "cyclonedx",
+        "--include-tests",
+        "--format", "cyclonedx16",
         "--timeout", "60m"
     ]
     args.append("/workspace/openssl_usage")
